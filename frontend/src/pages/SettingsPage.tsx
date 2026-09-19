@@ -170,8 +170,7 @@ export default function SettingsPage({
 
           <ul className="settings__rules">
             <li>
-              <strong>停止检测</strong>：数据采集与风险计算暂停，AI 状态显示「已停止」；
-              视频仍可作为监控画面继续播放。
+              <strong>停止检测</strong>：数据采集与风险计算暂停，AI 状态显示「已停止」。
             </li>
             <li>
               <strong>复位运行状态</strong>：工况回到正常态并重新预热数据窗口，
