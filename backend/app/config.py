@@ -66,6 +66,17 @@ class Settings:
     # 现场接入时把它置为 1（或实现数据源适配器后由适配器汇报）。
     field_connected: bool = os.getenv("SMOKING_FIELD_CONNECTED", "0") == "1"
 
+    # AI 配置写接口的管理员令牌。
+    #
+    # 两个站点都有公网入口，模型配置的写接口不能匿名开放 ——
+    # 否则任何人都能改 Base URL / 换 Key / 消耗模型 Token。
+    #
+    # 配置了令牌：写接口必须带 X-AI-Admin-Token 且匹配。
+    # 未配置令牌：仅回环来源（本地开发）可写，公网一律拒绝。
+    #
+    # **该值只能通过环境变量注入，不得写进仓库、不得下发前端。**
+    ai_admin_token: str = os.getenv("AI_ADMIN_TOKEN", "")
+
     #: 各运行模式的合法取值
     RUN_MODES: tuple[str, ...] = ("submission_static", "video_sync", "automatic")
 
