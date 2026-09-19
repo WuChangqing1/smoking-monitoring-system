@@ -76,9 +76,15 @@ export function MetricRow({
   )
 }
 
-/** 指标列表容器 */
-export function MetricList({ children }: { children: ReactNode }) {
-  return <div className="metric-list">{children}</div>
+/** 指标列表容器。`className` 可选，便于某个页面改成横向铺开的排布。 */
+export function MetricList({
+  children,
+  className = '',
+}: {
+  children: ReactNode
+  className?: string
+}) {
+  return <div className={`metric-list ${className}`.trim()}>{children}</div>
 }
 
 /** 空状态 / 错误状态占位 */
