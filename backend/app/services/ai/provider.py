@@ -94,12 +94,17 @@ class LLMError(RuntimeError):
 
 @dataclass(slots=True)
 class LLMConfig:
-    """一次调用所需的模型配置（不含 API Key 的展示逻辑）。"""
+    """一次调用所需的模型配置。
+
+    ``api_key`` 用 ``repr=False`` 排除在 ``__repr__`` 之外 ——
+    否则任何一次 ``logger.info("config=%s", config)`` 或未捕获异常的
+    traceback 都会把密钥打进日志。**密钥不进日志是硬要求。**
+    """
 
     provider: str = "llama_cpp"
     base_url: str = "http://127.0.0.1:8080/v1"
     model: str = ""
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     temperature: float = 0.2
     max_tokens: int = 1024
     timeout: float = 30.0

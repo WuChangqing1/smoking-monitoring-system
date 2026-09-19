@@ -24,9 +24,19 @@ from datetime import datetime
 from pathlib import Path
 
 from app.config import settings
+from app.services.ai.crypto import decrypt_api_key, encrypt_api_key
 from app.services.ai.provider import LLMConfig, normalize_base_url
 
 logger = logging.getLogger(__name__)
+
+
+def get_admin_secret() -> str:
+    """静态加密用的机密 —— 取自部署时配置的管理员令牌。
+
+    每次读取（便于测试注入）。未配置时返回空串，此时不做加密，
+    但那种部署下写接口本来也只允许本机访问。
+    """
+    return (settings.ai_admin_token or "").strip()
 
 #: 默认配置。**默认不启用**，避免部署完就对外发请求。
 DEFAULT_PROVIDER = "llama_cpp"
@@ -79,7 +89,7 @@ class AISettings:
     updated_at: str = ""
 
     def to_public(self) -> dict:
-        """面向接口的脱敏视图：**不含完整 API Key**。"""
+        """面向接口的脱敏视图：**不含完整 API Key**，只有是否已配置与掩码。"""
         return {
             "provider": self.provider,
             "enabled": self.enabled,
@@ -94,6 +104,7 @@ class AISettings:
         }
 
     def to_llm_config(self) -> LLMConfig:
+        """转成调用配置。``LLMConfig.api_key`` 的 repr 已关闭，不会进日志。"""
         return LLMConfig(
             provider=self.provider,
             base_url=self.base_url,
@@ -214,7 +225,11 @@ class AISettingsStore:
         return conn
 
     def load(self) -> AISettings:
-        """读取配置；表中无记录时返回默认（未启用）。"""
+        """读取配置；表中无记录时返回默认（未启用）。
+
+        API Key 在库中是**加密存储**的，这里解密后返回给内部使用方；
+        对外的脱敏视图由 :meth:`AISettings.to_public` 负责。
+        """
         with self._lock:
             conn = self._connect()
             try:
@@ -230,7 +245,7 @@ class AISettingsStore:
             enabled=bool(row["enabled"]),
             base_url=row["base_url"],
             model=row["model"],
-            api_key=row["api_key"],
+            api_key=decrypt_api_key(row["api_key"], get_admin_secret()),
             temperature=float(row["temperature"]),
             max_tokens=int(row["max_tokens"]),
             timeout=float(row["timeout"]),
@@ -238,7 +253,10 @@ class AISettingsStore:
         )
 
     def save(self, payload: dict) -> AISettings:
-        """按增量语义更新配置并落库，返回保存后的配置。"""
+        """按增量语义更新配置并落库，返回保存后的配置。
+
+        **落库前加密 API Key** —— 数据库文件被读走也拿不到明文。
+        """
         with self._lock:
             current = self.load()
             updated = _normalize(payload, current)
@@ -268,7 +286,8 @@ class AISettingsStore:
                         int(updated.enabled),
                         updated.base_url,
                         updated.model,
-                        updated.api_key,
+                        # 加密后入库
+                        encrypt_api_key(updated.api_key, get_admin_secret()),
                         updated.temperature,
                         updated.max_tokens,
                         updated.timeout,
@@ -280,7 +299,7 @@ class AISettingsStore:
                 if not self._is_memory:
                     conn.close()
 
-        # 只记录非敏感信息
+        # 只记录非敏感信息：不含 Key、不含密文
         logger.info(
             "AI 模型配置已更新：provider=%s enabled=%s model=%s key_configured=%s",
             updated.provider,

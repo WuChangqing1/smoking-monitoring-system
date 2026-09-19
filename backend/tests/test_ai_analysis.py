@@ -227,7 +227,7 @@ class TestCaching:
             assert server.state.call_count == 1
 
     def test_knowledge_change_invalidates_cache(self) -> None:
-        """知识库变了，旧分析必须失效。"""
+        """检索出的案例内容变了，旧分析必须失效。"""
         from app.services.knowledge import get_knowledge_base
 
         with MockLLMServer() as server:
@@ -245,6 +245,54 @@ class TestCaching:
 
             _analyze("current:warning")
             assert server.state.call_count == 2, "知识库变化后应重新分析"
+
+    def test_unrelated_new_record_keeps_cache(self) -> None:
+        """新增**无关**记录不应让缓存失效。
+
+        引擎会持续产生报警记录。若用整库内容做 cache key，缓存会永久失效、
+        每次请求都烧 Token。因此指纹只取实际进入 Prompt 的那几条案例。
+        """
+        from app.services.knowledge import get_knowledge_base
+
+        with MockLLMServer() as server:
+            _enable(server)
+            _analyze("current:warning")
+            assert server.state.call_count == 1
+
+            # 插入一条与当前事件（物料堆积 / 制丝线 2 号输送段）无关的记录
+            kb = get_knowledge_base()
+            conn = kb._connect()
+            conn.execute(
+                """
+                INSERT INTO knowledge_event (
+                    event_code, timestamp, device_id, location, event_type,
+                    radar_summary, vision_summary, environment_summary,
+                    pre_event_pattern, operator_review, action_taken, result,
+                    preventive_suggestion, source
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                """,
+                (
+                    "EVT-20990101-99",
+                    "2099-01-01 00:00:00",
+                    "CAM-07",
+                    "贮叶柜入口段",
+                    "人员进入检测区",
+                    "无雷达",
+                    "视觉检出人员",
+                    "环境正常",
+                    "无关记录",
+                    "无关",
+                    "无关",
+                    "无关",
+                    "无关",
+                    "sample",
+                ),
+            )
+            conn.commit()
+
+            result = _analyze("current:warning")
+            assert result.cached is True, "无关记录不应使缓存失效"
+            assert server.state.call_count == 1
 
     def test_failed_call_is_not_cached(self) -> None:
         """失败结果不缓存 —— 否则模型恢复后仍会一直返回失败。"""

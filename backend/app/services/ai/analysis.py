@@ -38,7 +38,7 @@ from app.services.ai.retriever import (
     CurrentEventContext,
     KnowledgeRetriever,
     RetrievedCase,
-    knowledge_fingerprint,
+    cases_fingerprint,
 )
 from app.services.knowledge import get_knowledge_base
 
@@ -343,9 +343,6 @@ class AIAnalysisService:
     def _retriever(self) -> KnowledgeRetriever:
         return KnowledgeRetriever(get_knowledge_base())
 
-    def _knowledge_hash(self) -> str:
-        return knowledge_fingerprint(get_knowledge_base())
-
     # ---- 对外：状态 ---------------------------------------------------------
 
     def status(self) -> dict:
@@ -434,11 +431,20 @@ class AIAnalysisService:
             return _unavailable(analysis_type, "AI 模型服务未配置完成", status=STATUS_DISABLED)
 
         cache = get_cache()
+
+        # single-flight：同一个 key 的并发请求共享同一次模型调用。
+        # 后来者等 future，只有创建者真正发请求。
+        # 注意：cache key 依赖检索结果，所以必须先检索再算 key。
+        cases: list[RetrievedCase] = self._retriever().retrieve(
+            current,
+            top_k=TOP_K,
+            exclude_event_code=current.event_code,
+        )
         cache_key = build_cache_key(
             target=target,
             analysis_type=analysis_type,
             ai_settings=ai_settings,
-            knowledge_hash=self._knowledge_hash(),
+            knowledge_hash=cases_fingerprint(cases),
         )
 
         if not force:
@@ -447,8 +453,6 @@ class AIAnalysisService:
                 logger.info("AI 分析命中缓存：type=%s target=%s", analysis_type, target)
                 return AIAnalysis.from_dict(hit)
 
-            # single-flight：同一个 key 的并发请求共享同一次模型调用。
-            # 后来者等 future，只有创建者真正发请求。
             pending = self._join_inflight(cache_key)
             if pending is not None:
                 logger.info("AI 分析合并到进行中的调用：type=%s", analysis_type)
@@ -459,13 +463,6 @@ class AIAnalysisService:
 
         future = self._begin_inflight(cache_key) if not force else None
         try:
-            # 检索知识库（每次重新检索，保证新知识能参与）
-            cases: list[RetrievedCase] = self._retriever().retrieve(
-                current,
-                top_k=TOP_K,
-                exclude_event_code=current.event_code,
-            )
-
             result = await self._call_model(ai_settings, analysis_type, current, cases)
 
             # 只有真正成功的模型结果才写缓存，失败结果不缓存 ——

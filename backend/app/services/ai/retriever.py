@@ -25,6 +25,7 @@ Milvus / FAISS / Chroma / Embedding 服务，运维成本远大于收益。
 from __future__ import annotations
 
 import hashlib
+import json
 import logging
 import re
 from dataclasses import dataclass, field
@@ -241,11 +242,10 @@ class KnowledgeRetriever:
 
 
 def knowledge_fingerprint(knowledge_base: KnowledgeBase) -> str:
-    """知识库指纹 —— 参与缓存 key。
+    """**整库**内容指纹。
 
-    知识库内容变化后，旧的 AI 分析必须失效，让新知识参与新一轮分析。
-    这里用「记录数 + 全部事件编号与结果文本」的哈希近似版本号，
-    数据量很小，逐个读取的成本可以忽略。
+    只用于「知识库是否发生过变化」的粗粒度判断。
+    缓存 key 请优先用 :func:`cases_fingerprint` —— 见那里的说明。
     """
     rows = knowledge_base.list_events(limit=1000)
     chunks = [
@@ -253,4 +253,24 @@ def knowledge_fingerprint(knowledge_base: KnowledgeBase) -> str:
         for row in sorted(rows, key=lambda r: str(r.get("event_code", "")))
     ]
     raw = f"{len(rows)}|" + "|".join(chunks)
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
+
+
+def cases_fingerprint(cases: list[RetrievedCase]) -> str:
+    """**实际送进 Prompt 的那几条**案例的指纹。
+
+    为什么不直接用整库指纹：引擎会持续新增报警记录，整库指纹每次都变，
+    缓存就会永久失效 —— 而只要检索出的 Top-K 内容没变，
+    模型拿到的上下文其实完全相同，没有重新调用的必要。
+
+    这里用「实际案例」做指纹，既能保证知识真的变了就重新分析，
+    又不会因为无关记录新增而反复消耗模型 Token。
+    """
+    if not cases:
+        return "no-cases"
+    chunks = [
+        f"{case.event_code}|{json.dumps(case.payload, ensure_ascii=False, sort_keys=True)}"
+        for case in cases
+    ]
+    raw = "||".join(chunks)
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()[:16]
