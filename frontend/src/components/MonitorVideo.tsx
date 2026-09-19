@@ -328,10 +328,7 @@ export default function MonitorVideo({
            静态提交形态的固定快照是正常工况，不显示异常框 */}
       {visible !== 'none' && mode !== 'static' && <DetectionOverlay box={detectionBox} />}
 
-      {/* ---- 轻量叠加信息，不堆遮罩 ----
-           静态提交形态**不叠加画面时间戳** —— 图是固定快照，
-           持续走动的画面时间会让人误以为在放实时视频。
-           页面顶部/数据更新等其它时间显示不受影响。 */}
+      {/* ---- 轻量叠加信息，不堆遮罩 ---- */}
       {showTimestamp && visible !== 'none' && mode !== 'static' && (
         <span className="monitor-video__timestamp">{timestamp ?? '----年--月--日 --:--:--'}</span>
       )}
