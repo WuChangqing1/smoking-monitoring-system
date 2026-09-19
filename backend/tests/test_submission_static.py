@@ -314,6 +314,38 @@ class TestPredictionIsFixed:
         assert body["forecast"]["risk_index"] < 30.0
         assert body["forecast"]["change"] == "stable"
 
+    def test_similar_events_are_not_empty(self, client: TestClient) -> None:
+        """相似历史事件必须有内容。
+
+        曾出现：固定预测里 ``similar_events`` 留空数组，
+        页面「相似历史事件」卡片只剩标题、正文整片空白。
+        """
+        events = client.get("/api/prediction").json()["similar_events"]
+        assert events, "相似历史事件不能为空"
+        for event in events:
+            assert event["event_code"].startswith("EVT-2025")
+            assert 0.0 < event["similarity"] <= 1.0
+            assert event["location"]
+            assert event["event_type"]
+            assert event["result"]
+
+    def test_similar_events_match_knowledge_base(self, client: TestClient) -> None:
+        """相似历史事件必须指向知识库里真实存在的案例。"""
+        events = client.get("/api/prediction").json()["similar_events"]
+        for event in events:
+            detail = client.get(f"/api/knowledge/{event['event_code']}")
+            assert detail.status_code == 200, f"{event['event_code']} 不在知识库中"
+            # 摘要字段与知识库口径一致，避免两处各写一份
+            assert detail.json()["location"] == event["location"]
+            assert detail.json()["event_type"] == event["event_type"]
+
+    def test_similar_events_ranked_by_similarity(self, client: TestClient) -> None:
+        """按相似度降序，与展示版口径一致。"""
+        similarities = [
+            e["similarity"] for e in client.get("/api/prediction").json()["similar_events"]
+        ]
+        assert similarities == sorted(similarities, reverse=True)
+
 
 # =============================================================================
 # 8. 图片缓存版本：替换图片后浏览器必须重新拉取

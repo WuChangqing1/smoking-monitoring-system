@@ -346,7 +346,29 @@ def fixed_prediction() -> dict:
             },
         ],
         "suggestions": ["当前各项指标处于正常区间，保持常规监控即可"],
-        "similar_events": [],
+        "similar_events": [
+            {
+                "event_code": "EVT-20250519-02",
+                "similarity": 0.72,
+                "location": "制丝线 2 号输送段",
+                "event_type": "物料堆积",
+                "result": "约 4 分钟后物料恢复正常，测距回到 0.70 m 附近，风险指数回落至低风险区间。",
+            },
+            {
+                "event_code": "EVT-20250517-01",
+                "similarity": 0.64,
+                "location": "制丝线 2 号输送段",
+                "event_type": "物料堆积",
+                "result": "处理后 6 分钟测距恢复至 0.69 m。",
+            },
+            {
+                "event_code": "EVT-20250312-01",
+                "similarity": 0.58,
+                "location": "制丝线 2 号输送段",
+                "event_type": "输送速度下降",
+                "result": "速度在 3 分钟内回到 1.19 m/s。",
+            },
+        ],
         "curve": [
             {
                 "label": f"-{(SNAPSHOT_POINTS - 1 - i) * SAMPLE_INTERVAL_SECONDS:.1f}s",
