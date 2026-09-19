@@ -1,0 +1,227 @@
+/* ==========================================================================
+   报警详情弹层
+   ========================================================================== */
+
+.alarm-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.alarm-detail__code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--c-text-sub);
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  padding: 1px 8px;
+}
+
+.alarm-detail__loading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.alarm-detail__section {
+  min-width: 0;
+}
+
+.alarm-detail__badges {
+  display: inline-flex;
+  gap: var(--sp-2);
+}
+
+/* 处理人标识（原「闭环完整」徽标已移除：后端固定生成全部阶段，
+   该徽标恒为真，属于没有信息量的装饰） */
+.alarm-detail__operator {
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ---- 基本信息两列 ---- */
+.alarm-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--sp-6);
+}
+
+/* ---- 异常证据图 ---- */
+.alarm-detail__evidence-figure {
+  margin: 0;
+}
+
+.alarm-detail__evidence-figure img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #10181b;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+}
+
+.alarm-detail__evidence-figure figcaption {
+  margin-top: 7px;
+  padding: 8px var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-warning-bg);
+  border-left: 3px solid var(--c-warning);
+  font-size: var(--fs-sm);
+  color: #a35c05;
+  line-height: 1.75;
+}
+
+/* ---- 当时监控画面 + 雷达趋势 ---- */
+.alarm-detail__evidence {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.alarm-detail__snapshot {
+  min-width: 0;
+}
+
+.alarm-detail__snapshot img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #10181b;
+  border-radius: var(--r-sm);
+}
+
+.alarm-detail__snapshot-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  background: var(--c-surface-alt);
+  border: 1px dashed var(--c-border);
+  border-radius: var(--r-sm);
+  color: var(--c-text-muted);
+  font-size: var(--fs-sm);
+}
+
+.alarm-detail__snapshot-cap,
+.alarm-detail__trend-cap {
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  line-height: 1.6;
+}
+
+.alarm-detail__trend {
+  min-width: 0;
+  padding: var(--sp-2) var(--sp-2) 0;
+  border: 1px solid var(--c-border);
+  border-radius: var(--r-sm);
+  background: var(--c-surface-alt);
+}
+
+/* ---- 说明条 ---- */
+.alarm-detail__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-top: var(--sp-3);
+  padding: 8px var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-info-bg);
+  border-left: 3px solid var(--c-info);
+  font-size: var(--fs-sm);
+  color: var(--c-info);
+  line-height: 1.75;
+}
+
+.alarm-detail__note svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+/* ==========================================================================
+   处理过程记录：按时间顺序列出各阶段
+   （原为带编号圆点与连接线的时间线，以及恒为真的「闭环完整」徽标，
+     形式感过强，已改为普通记录列表）
+   ========================================================================== */
+
+.alarm-detail__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.alarm-detail__step {
+  display: flex;
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--c-border);
+}
+
+.alarm-detail__step-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.alarm-detail__step-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.alarm-detail__step-stage {
+  flex-shrink: 0;
+  padding: 0 6px;
+  border-radius: var(--r-xs);
+  background: var(--c-info-bg);
+  color: var(--c-info);
+  font-size: var(--fs-xs);
+  line-height: 17px;
+}
+
+.alarm-detail__step-title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--c-text);
+}
+
+.alarm-detail__step-ts {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--c-text-muted);
+  white-space: nowrap;
+}
+
+.alarm-detail__step-detail {
+  margin-top: 3px;
+  font-size: var(--fs-sm);
+  color: var(--c-text-sub);
+  line-height: 1.8;
+}
+
+.alarm-detail__resolution {
+  margin-top: var(--sp-3);
+  padding: var(--sp-3);
+  border-radius: var(--r-sm);
+  background: var(--c-normal-bg);
+  border-left: 3px solid var(--c-normal);
+  font-size: var(--fs-sm);
+  color: var(--c-primary-dark);
+  line-height: 1.8;
+}
+
+@media (max-width: 900px) {
+  .alarm-detail__grid,
+  .alarm-detail__evidence {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+}

@@ -1,0 +1,129 @@
+# ---- Environment / secrets (NEVER commit) ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.token
+secrets.*
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+downloads/
+eggs/
+.eggs/
+lib60/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.venv/
+venv/
+env/
+.python-version
+.pytest_cache/
+pytest-cache-files-*/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Node / frontend ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+.npm-cache/
+*.tsbuildinfo
+.eslintcache
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Database ----
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+*.db-wal
+*.db-shm
+backend/data/*.db
+
+# ---- Large media: 视频一律不入库 ----
+# 源视频与监控视频都走"部署时单独上传"（见 README 第 7 节与
+# frontend/public/videos/README.md）。
+# 用通配规则而不是只忽略 frontend/public/videos/，
+# 因为视频素材可能临时放在仓库根目录（例如交付时给的 Video.mp4）。
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+!frontend/public/videos/.gitkeep
+!frontend/public/videos/README.md
+
+# ---- 本地校验中间产物 ----
+.parity-*.json
+# 抽帧 / 视频对比用的临时目录统一用 .tmp- 前缀，全部忽略。
+# 曾经只写了 .tmp-frames/，导致后建的 .tmp-v2/ 抽帧图被误提交。
+.tmp-*/
+
+# ---- 视频素材与素材加工产物 ----
+# 交付/加工过程中的临时图片（如去水印前后的对照图）不入库，
+# 避免 git status 长期显示未跟踪文件。
+无Camera版*.png
+无Camera版*.jpg
+
+# ---- Logs / runtime ----
+logs/
+*.log
+run/
+*.pid
+*.sock
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# ---- Build artifacts / archives ----
+*.zip
+*.tar.gz
+*.7z
+
+# ---- 原始参考资料（不入库）----
+# 项目验收资料（报告、申报书、功能截图、检测图片）属于工作过程材料，
+# 不作为交付物。放在工作目录里方便查阅，但不提交到仓库。
+#
+# 注意：这里必须**逐个列出**，不能只靠 *.doc / *.docx ——
+# 图片类资料没有扩展名规则可挡，曾因此被 git add -A 反复加回索引。
+*.doc
+*.docx
+docs/reference/
+检测图片*.png
+无Camera版*.png
+
+# ---- 开发辅助（不入库）----
+# 仓库只保留"能跑起来"的内容：前后端代码 + 部署配置 + README。
+# 下面这些是开发过程中的辅助材料，留在本地工作目录，不提交。
+#   scripts/ —— 开发与环境勘查脚本（启动用 README 里的 uvicorn / npm 命令即可）
+#   docs/    —— 开发期说明文档（运行所需的说明已并入 README）
+scripts/
+docs/

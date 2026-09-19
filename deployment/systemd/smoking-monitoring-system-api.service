@@ -1,0 +1,79 @@
+# 制丝线物流智能监控与多模态预警平台 —— 后端 systemd 服务单元
+#
+# ── 本文件是**新增**的独立服务 ──────────────────────────────────────────
+#   与服务器上已有的另一个监控站点服务（smoking-monitor-api）完全隔离：
+#   不同服务名、不同端口、不同目录，互不影响。
+#
+# ── 端口 ───────────────────────────────────────────────────────────────
+#   后端只监听回环 127.0.0.1:18084，对外一律经 Nginx（18083）反代。
+#   18084 不需要在云安全组放行。
+#
+# ── 安装 ───────────────────────────────────────────────────────────────
+#   sudo cp deployment/systemd/smoking-monitoring-system-api.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now smoking-monitoring-system-api
+#   systemctl status smoking-monitoring-system-api
+#
+# ── 无 sudo 时的替代方案 ────────────────────────────────────────────────
+#   A. 用户级 systemd：
+#        mkdir -p ~/.config/systemd/user
+#        cp <本文件> ~/.config/systemd/user/
+#        删除下面的 User= / Group= 两行
+#        systemctl --user daemon-reload && systemctl --user enable --now smoking-monitoring-system-api
+#        loginctl enable-linger "$USER"
+#   B. tmux（连 systemd 都没有时）：
+#        tmux new -d -s smoking-submission \
+#          'cd ~/apps/smoking-monitoring-system/backend && \
+#           ../venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 18084'
+
+[Unit]
+Description=Smoking Line Logistics Monitoring System API (FastAPI)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+
+# ---- 使用部署目录的属主，避免 SQLite 数据文件权限问题 ----
+User=ubuntu
+Group=ubuntu
+
+# ---- 部署目录 ----
+WorkingDirectory=/home/ubuntu/apps/smoking-monitoring-system/backend
+
+# ---- 启动命令：只监听回环地址，由 Nginx 反代对外 ----
+ExecStart=/home/ubuntu/apps/smoking-monitoring-system/venv/bin/uvicorn app.main:app \
+    --host 127.0.0.1 \
+    --port 18084 \
+    --workers 1 \
+    --log-level info
+
+# ---- 敏感配置走环境变量文件，不写进仓库 ----
+# 该文件权限建议 600，且不得提交到 Git
+EnvironmentFile=-/home/ubuntu/apps/smoking-monitoring-system/api.env
+
+# ---- 运行模式：正式提交版使用固定快照，不随时间变化 ----
+Environment=SMOKING_RUN_MODE=submission_static
+Environment=SMOKING_PORT=18084
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+# ---- 异常自动重启 ----
+Restart=always
+RestartSec=3
+StartLimitIntervalSec=0
+TimeoutStopSec=15
+KillSignal=SIGINT
+
+# ---- 基础加固（保留用户可写部署目录，故不用 ProtectHome=read-only）----
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ReadWritePaths=/home/ubuntu/apps/smoking-monitoring-system
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=smoking-monitoring-system-api
+
+[Install]
+WantedBy=multi-user.target
