@@ -90,7 +90,8 @@ FastAPI（127.0.0.1:18084，仅回环）
       SQLite（知识库）
 ```
 
-详细的系统结构、设备模型与接口清单见下文第 4~8 节。
+详细的系统结构、设备模型与现场接入方式见下文第 4~8 节；
+接口字段定义见 `backend/app/schemas.py`，在线接口文档为 `/api/docs`。
 
 ---
 
@@ -370,7 +371,7 @@ Camera 02 对应点位 1。映射定义在 `backend/app/services/devices.py` 的
    （`MONITOR_STATIC_SRC`）；
 2. **传感器数据**：在 `backend/app/services/` 下实现数据源适配器，
    提供与 `submission_static.fixed_snapshot()` 相同结构的数据
-   （字段见第 5 节接口返回），并在 `config.py` 增加对应运行模式；
+   （字段定义见 `backend/app/schemas.py`），并在 `config.py` 增加对应运行模式；
 3. **打开接入开关**：设置 `SMOKING_FIELD_CONNECTED=1`，
    设备、点位、雷达、视觉链路即按真实状态上报；
 4. **报警推送**（可选）：在报警生成处增加通知适配器。
