@@ -207,6 +207,7 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
   return (
     <div className="shell">
       <TopBar
+        snapshot={meta.data?.run_mode === 'submission_static' && !status.error}
         status={effectiveStatus}
         offline={offline}
         onOpenSettings={() => handleNavigate('settings')}
@@ -230,7 +231,7 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
                 {page !== 'network' && effectiveStatus && (
                   <span
                     className={`page__mode${
-                      field.connected && effectiveStatus.detection_running
+                      !field.connected || effectiveStatus.detection_running
                         ? ''
                         : ' page__mode--idle'
                     }`}
@@ -239,7 +240,7 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
                       ? effectiveStatus.detection_running
                         ? '检测运行中'
                         : '检测已停止'
-                      : '检测未启用'}
+                      : '检测已启动'}
                   </span>
                 )}
                 {page !== 'network' && effectiveStatus && (

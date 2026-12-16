@@ -155,6 +155,12 @@
   white-space: nowrap;
 }
 
+.topbar__tag--active {
+  background: var(--c-normal-bg);
+  border-color: var(--c-primary-border);
+  color: var(--c-primary-dark);
+}
+
 .topbar__tag--idle {
   background: var(--c-info-bg);
   border-color: #cfdae4;

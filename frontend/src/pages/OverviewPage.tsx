@@ -178,7 +178,7 @@ export default function OverviewPage({
           footnote={
             realtime
               ? `风险指数 ${realtime.risk.index}% · ${realtime.risk.trend_text} · 检测任务${
-                  running ? '运行中' : '未运行'
+                  !fieldConnected ? '已启动' : running ? '运行中' : '未运行'
                 }`
               : undefined
           }
@@ -222,12 +222,12 @@ export default function OverviewPage({
               <Badge tone={field.tone} dot>
                 {field.text}
               </Badge>
-              <Badge tone={field.connected && running ? 'primary' : 'critical'} dot>
+              <Badge tone={!field.connected || running ? 'primary' : 'critical'} dot>
                 {field.connected
                   ? running
                     ? 'AI 检测中'
                     : 'AI 检测已停止'
-                  : 'AI 检测未启用'}
+                  : 'AI检测'}
               </Badge>
             </>
           }

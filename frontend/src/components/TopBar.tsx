@@ -10,6 +10,7 @@ import type { StatusItem, SystemStatus } from '../types'
 import './TopBar.css'
 
 interface TopBarProps {
+  snapshot: boolean
   status: SystemStatus | null
   /** 后端是否连接失败（用于顶部提示，不阻塞页面） */
   offline: boolean
@@ -42,7 +43,7 @@ function StatusPill({ item }: { item: StatusItem }) {
   )
 }
 
-export default function TopBar({ status, offline, onOpenSettings }: TopBarProps) {
+export default function TopBar({ snapshot, status, offline, onOpenSettings }: TopBarProps) {
   const [now, setNow] = useState(() => new Date())
 
   useEffect(() => {
@@ -75,7 +76,9 @@ export default function TopBar({ status, offline, onOpenSettings }: TopBarProps)
       </div>
 
       <div className="topbar__right">
-        {status?.detection_running === false && (
+        {status && snapshot ? (
+          <span className="topbar__tag topbar__tag--active">检测任务已启动</span>
+        ) : status?.detection_running === false && (
           <span className="topbar__tag topbar__tag--idle">检测任务已停止</span>
         )}
         {offline && (

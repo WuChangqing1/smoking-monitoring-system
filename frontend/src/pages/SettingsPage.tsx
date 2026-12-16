@@ -154,9 +154,9 @@ export default function SettingsPage({
           </div>
 
           <div className="settings__state">
-            <Badge tone={field.connected && running ? 'normal' : 'idle'} dot>
+            <Badge tone={!field.connected || running ? 'normal' : 'idle'} dot>
               AI 分析：
-              {field.connected ? (running ? '运行中' : '已停止') : '未启用'}
+              {field.connected ? (running ? '运行中' : '已停止') : '已启动'}
             </Badge>
             <Badge tone="info">当前工况：{status?.sim_state_text ?? '—'}</Badge>
           </div>
@@ -170,7 +170,7 @@ export default function SettingsPage({
 
           <ul className="settings__rules">
             <li>
-              <strong>停止检测</strong>：数据采集与风险计算暂停，AI 状态显示「已停止」。
+              <strong>停止检测</strong>：暂停数据采集与风险计算。
             </li>
             <li>
               <strong>复位运行状态</strong>：工况回到正常态并重新预热数据窗口，
