@@ -33,6 +33,7 @@ import type {
   VideoTelemetryPayload,
 } from '../types'
 
+import { record } from './measure'
 const API_BASE = (import.meta.env.VITE_API_BASE as string | undefined)?.replace(/\/$/, '') ?? ''
 const DEFAULT_TIMEOUT = 8000
 
@@ -40,7 +41,7 @@ const DEFAULT_TIMEOUT = 8000
  * 部署后的线上地址（对外入口端口 18083）。
  * 用于在本地后端未启动时给出一个立刻可用的替代入口。
  */
-const DEPLOYED_URL = 'http://110.42.236.65:18083/'
+const DEPLOYED_URL = 'http://ccqspace.site:18083/'
 
 /** 用 file:// 直接打开 dist/index.html 时，任何 fetch 都会失败 */
 function isFileProtocol(): boolean {
@@ -77,6 +78,8 @@ function connectionHint(): string {
 
 async function request<T>(path: string, init?: RequestInit & { timeout?: number }): Promise<T> {
   const { timeout = DEFAULT_TIMEOUT, ...rest } = init ?? {}
+  const started = performance.now()
+  let code = 0, ok = false
   const controller = new AbortController()
   const timer = window.setTimeout(() => controller.abort(), timeout)
 
@@ -93,10 +96,13 @@ async function request<T>(path: string, init?: RequestInit & { timeout?: number 
       },
     })
 
+    code = resp.status
     if (!resp.ok) {
       throw new ApiError(`接口 ${path} 返回 ${resp.status}`, resp.status)
     }
-    return (await resp.json()) as T
+    const data = (await resp.json()) as T
+    ok = true
+    return data
   } catch (err) {
     if (err instanceof ApiError) throw err
     if (err instanceof DOMException && err.name === 'AbortError') {
@@ -105,6 +111,7 @@ async function request<T>(path: string, init?: RequestInit & { timeout?: number 
     // 网络层失败（连接被拒 / DNS / file:// 协议）统一归为"连不上后端"
     throw new ApiError(`无法连接后端服务（${path}）。${connectionHint()}`, 0, true)
   } finally {
+    record(path, started, code, ok, controller.signal.aborted)
     window.clearTimeout(timer)
   }
 }
@@ -268,3 +275,4 @@ export const api = {
       { method: 'POST', headers: adminHeaders(adminToken), timeout: 60000 },
     ),
 }
+

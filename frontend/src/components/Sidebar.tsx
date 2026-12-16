@@ -1,5 +1,5 @@
 /**
- * 左侧导航：按分组展示 8 个业务模块。
+ * 左侧导航：按分组展示 9 个业务模块。
  *
  * 使用深色侧栏 + 浅色工作区形成结构分区，这是工业监控系统的常见做法，
  * 既能让「白色背景为主」的主工作区保持清爽，又能拉开导航与内容的层级。
@@ -48,7 +48,7 @@ export default function Sidebar({
                         type="button"
                         className={`sidebar__item${active ? ' sidebar__item--active' : ''}`}
                         onClick={() => onNavigate(item.id)}
-                        title={item.label}
+                        aria-label={item.label} title={item.label}
                         aria-current={active ? 'page' : undefined}
                       >
                         <span className="sidebar__icon">
@@ -85,3 +85,4 @@ export default function Sidebar({
     </aside>
   )
 }
+

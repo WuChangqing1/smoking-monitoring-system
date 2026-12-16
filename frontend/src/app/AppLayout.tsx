@@ -29,6 +29,7 @@ import type {
   RealtimeSnapshot,
   SystemStatus,
 } from '../types'
+import NetworkPage from '../pages/NetworkPage'
 import OverviewPage from '../pages/OverviewPage'
 import VideoPage from '../pages/VideoPage'
 import FusionPage from '../pages/FusionPage'
@@ -151,6 +152,7 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
   }, [alarms.data, liveAlarm])
 
   const pages: Record<PageId, JSX.Element> = {
+    network: <NetworkPage />,
     overview: (
       <OverviewPage
         status={effectiveStatus}
@@ -208,7 +210,8 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
                 <h2 className="page__title">{current.label}</h2>
               </div>
               <div className="page__head-right">
-                {effectiveStatus && (
+                {page === 'network' && <span className='page__ts'>浏览器实测 / 主机采样</span>}
+                {page !== 'network' && effectiveStatus && (
                   <span
                     className={`page__mode${
                       field.connected && effectiveStatus.detection_running
@@ -223,7 +226,7 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
                       : '检测未启用'}
                   </span>
                 )}
-                {effectiveStatus && (
+                {page !== 'network' && effectiveStatus && (
                   <span className="page__ts">
                     数据更新：
                     {status.updatedAt ? new Date(status.updatedAt).toLocaleTimeString('zh-CN') : '—'}
@@ -238,3 +241,4 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
     </div>
   )
 }
+

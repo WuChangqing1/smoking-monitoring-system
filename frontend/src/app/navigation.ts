@@ -1,12 +1,13 @@
 /**
  * 左侧导航定义与 hash 路由。
  *
- * 只有 8 个页面，引入 react-router 不划算：用 window.location.hash
+ * 使用轻量路由，引入 react-router 不划算：用 window.location.hash
  * 做路由即可满足「可分享链接 + 前进后退 + 刷新保持」的需求，零依赖。
  */
 
 import { useCallback, useEffect, useState } from 'react'
 import {
+  IconChart,
   IconAlarm,
   IconDashboard,
   IconKnowledge,
@@ -20,6 +21,7 @@ import {
 
 export type PageId =
   | 'overview'
+  | 'network'
   | 'video'
   | 'fusion'
   | 'alarms'
@@ -42,6 +44,9 @@ export const NAV_ITEMS: NavItem[] = [
     label: '综合监控',
     icon: IconDashboard,
     group: '实时监控',
+  },
+  {
+    id: 'network', label: '网络通信', icon: IconChart, group: '实时监控',
   },
   {
     id: 'video',
@@ -87,7 +92,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
 ]
 
-const DEFAULT_PAGE: PageId = 'overview'
+const DEFAULT_PAGE: PageId = 'network'
 const VALID_IDS = new Set<string>(NAV_ITEMS.map((item) => item.id))
 
 function parseHash(): PageId {
@@ -113,3 +118,5 @@ export function useHashRoute(): [PageId, (id: PageId) => void] {
 
   return [page, navigate]
 }
+
+

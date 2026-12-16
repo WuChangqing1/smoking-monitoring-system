@@ -1,0 +1,13 @@
+[Unit]
+Description=Server Pulse read-only collector
+After=network.target
+[Service]
+WorkingDirectory=%h/netpulse
+Environment=PULSE_DIR=/var/www/homepage/pulse PULSE_NIC=eth0
+ExecStart=/usr/bin/python3 -B publish.py
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+UMask=0022
+[Install]
+WantedBy=default.target
