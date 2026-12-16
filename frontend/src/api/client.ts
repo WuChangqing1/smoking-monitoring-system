@@ -41,7 +41,7 @@ const DEFAULT_TIMEOUT = 8000
  * 部署后的线上地址（对外入口端口 18083）。
  * 用于在本地后端未启动时给出一个立刻可用的替代入口。
  */
-const DEPLOYED_URL = 'http://ccqspace.site:18083/'
+const DEPLOYED_URL = 'https://ccqspace.site:18083/'
 
 /** 用 file:// 直接打开 dist/index.html 时，任何 fetch 都会失败 */
 function isFileProtocol(): boolean {

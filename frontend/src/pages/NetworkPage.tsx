@@ -248,7 +248,7 @@ export default function NetworkPage() {
       <div className="nm-flow nm-box">
         <strong>通信路径</strong>
         <span>浏览器</span>
-        <b>HTTP →</b>
+        <b>{location.protocol === 'https:' ? 'HTTPS' : 'HTTP'} →</b>
         {location.port !== '18084' && (
           <>
             <span>{online ? 'Nginx :18083' : '本地代理'}</span>

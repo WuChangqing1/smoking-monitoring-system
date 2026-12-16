@@ -2,7 +2,7 @@
 
 《计算机网络》自主实验二，选题三。
 
-正式部署地址为 http://ccqspace.site:18083/#/network ，备用地址为 http://110.42.236.65:18083/ 。演示入口使用 HTTP，请勿输入密钥或敏感信息。
+正式部署地址为 https://ccqspace.site:18083/#/network ，备用地址为 http://110.42.236.65:18083/ 。域名支持 HTTPS，原 HTTP 入口仍可用，请勿输入密钥或敏感信息。
 
 ## 运行
 
@@ -39,7 +39,7 @@ python start.py
 
 ## 测试
 
-在 backend 下运行 python -m pytest，在代码根目录运行 python network/test_network.py。浏览器测试需 Google Chrome 和 Python 的 playwright 包。先启动本地程序，再运行 python network/check_browser.py 。默认输出到 results，模拟 503 只在本地执行。线上测试可执行 python network/check_browser.py http://ccqspace.site:18083/ results-online 。
+在 backend 下运行 python -m pytest，在代码根目录运行 python network/test_network.py。浏览器测试需 Google Chrome 和 Python 的 playwright 包。先启动本地程序，再运行 python network/check_browser.py 。默认输出到 results，模拟 503 只在本地执行。线上测试可执行 python network/check_browser.py https://ccqspace.site:18083/ results-online 。
 
 http.csv 的 time 为毫秒时间戳，ms 为请求耗时，code 为 HTTP 状态，result 为处理结果。tcp.csv 的 ts 为秒时间戳，rx 与 tx 为 KiB/s，connections 为当前 TCP 连接计数，sent 和 resent 为区间段增量，ratio 为百分比。缺失值为留空，主机 latency 表示采集脚本耗时。
 
