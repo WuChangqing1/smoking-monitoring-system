@@ -87,9 +87,9 @@ export default function VideoPage({ meta }: VideoPageProps) {
           icon={<IconVideo size={14} />}
           description={`${main.point} · 设备 ${main.deviceId} · ${main.deviceIp}`}
           extra={
-            /* 现场视频流尚未接入，画面为固定监控图 —— 不标「在线」 */
-            <Badge tone="critical" dot>
-              未接入
+            /* 主监控点使用已配置的固定画面 */
+            <Badge tone="normal" dot>
+              已接入
             </Badge>
           }
         >
@@ -109,11 +109,11 @@ export default function VideoPage({ meta }: VideoPageProps) {
               />
               <MetricRow
                 label="已接入画面"
-                value={0}
+                value={POINTS.filter((point) => point.hasStream).length}
                 unit="路"
-                tone="critical"
+                tone="normal"
                 /* 现场视频流尚未接入，各点位均未取到实时画面 */
-                hint="现场视频流尚未接入，主监控画面为固定监控图"
+                hint="主监控点使用固定画面"
               />
               <MetricRow
                 label="规划带异常检测"

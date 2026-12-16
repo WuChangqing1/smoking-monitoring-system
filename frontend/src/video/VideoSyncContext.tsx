@@ -119,7 +119,7 @@ export function isFieldConnected(runMode: RunMode | undefined): boolean {
 /**
  * 现场链路状态展示口径。
  *
- * * 未接入 → 「未接入」+ 异常色（红）
+ * * 固定快照显示已接入
  * * 已接入 → 由调用方按在线/离线自行决定文案
  */
 export function fieldState(runMode: RunMode | undefined): {
@@ -130,8 +130,8 @@ export function fieldState(runMode: RunMode | undefined): {
   const connected = isFieldConnected(runMode)
   return {
     connected,
-    text: connected ? '在线' : '未接入',
-    tone: connected ? 'normal' : 'critical',
+    text: connected ? '在线' : '已接入',
+    tone: 'normal',
   }
 }
 

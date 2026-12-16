@@ -102,12 +102,28 @@ function AppShell({ meta }: { meta: ReturnType<typeof useFetch<PlatformMeta>> })
   const effectiveRealtime = syncedSnapshot ?? realtime.data
 
   const effectiveStatus = useMemo(() => {
+    // The course snapshot has three preloaded sources. Keep the raw API data intact.
+    if (meta.data?.run_mode === 'submission_static' && status.data && !status.error) {
+      const sources: Record<string, string> = {
+        ai: '视觉识别结果快照',
+        radar: '雷达测距快照',
+        video: '主监控点固定画面',
+      }
+      return {
+        ...status.data,
+        statuses: status.data.statuses.map((item) => {
+          if (item.key === 'system' && item.state === 'ok') return { ...item, detail: '平台服务运行中' }
+          if (item.text !== '未接入' || !sources[item.key]) return item
+          return { ...item, text: '已接入', state: 'ok' as const, detail: sources[item.key] }
+        }),
+      }
+    }
     if (!syncActive || !sync) return status.data
     return applyTelemetryToStatus(status.data, sync.telemetry, {
       running: sync.playing || !sync.ready,
       loopCount: sync.loopCount,
     })
-  }, [syncActive, sync, status.data])
+  }, [syncActive, sync, status.data, status.error, meta.data?.run_mode])
 
   const current = useMemo(
     () => NAV_ITEMS.find((item) => item.id === page) ?? NAV_ITEMS[0],

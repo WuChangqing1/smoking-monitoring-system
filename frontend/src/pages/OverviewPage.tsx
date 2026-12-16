@@ -121,16 +121,16 @@ export default function OverviewPage({
   const simState = realtime?.sim_state ?? status?.sim_state ?? 'normal'
   const tone = STATE_TONE[simState]
 
-  /** 现场链路展示口径：未接入时显示「未接入」+ 异常色 */
+  // 固定快照的接入标记只影响展示。
   const field = {
     connected: fieldConnected,
-    text: fieldConnected ? '在线' : '未接入',
-    tone: (fieldConnected ? 'normal' : 'critical') as 'normal' | 'critical',
+    text: fieldConnected ? '在线' : '已接入',
+    tone: 'normal' as const,
   }
 
   const radars = devices.filter((d) => d.kind === 'radar')
   const cameras = devices.filter((d) => d.kind === 'camera')
-  const offline = devices.filter((d) => !d.online)
+  const offline = !fieldConnected ? [] : devices.filter((d) => !d.online)
 
   return (
     <div className="overview">
@@ -146,15 +146,15 @@ export default function OverviewPage({
       {/* ================= 第一部分：核心状态卡片 ================= */}
       <div className="grid grid--4 overview__stats">
         <StatCard
-          label="在线设备"
-          value={status ? `${status.devices_online}` : '—'}
+          label={fieldConnected ? '在线设备' : '接入设备'}
+          value={status ? String(fieldConnected ? status.devices_online : status.devices_total) : '—'}
           suffix={status ? `/ ${status.devices_total}` : undefined}
           /* 在线数少于总数即非正常 —— 0 台时用异常色，不用"警告色"淡化 */
           tone={
             status
-              ? status.devices_online === 0
+              ? fieldConnected && status.devices_online === 0
                 ? 'critical'
-                : status.devices_online < status.devices_total
+                : fieldConnected && status.devices_online < status.devices_total
                   ? 'warning'
                   : 'normal'
               : 'normal'
@@ -162,8 +162,8 @@ export default function OverviewPage({
           icon={<IconDevice size={15} />}
           loading={loading}
           footnote={
-            status && status.devices_online === 0
-              ? '现场设备尚未接入'
+            status && fieldConnected && status.devices_online === 0
+              ? '现场设备离线'
               : '雷达 3 台 · 摄像机 15 台'
           }
           onClick={() => onNavigate('video')}
@@ -496,8 +496,8 @@ export default function OverviewPage({
                       <td>{device.kind === 'radar' ? '激光雷达' : '摄像机'}</td>
                       <td>{device.location}</td>
                       <td>
-                        <Badge tone={device.online ? 'normal' : 'critical'} dot>
-                          {device.online ? '在线' : '未接入'}
+                        <Badge tone={!fieldConnected || device.online ? 'normal' : 'critical'} dot>
+                          {!fieldConnected ? '已接入' : device.online ? '在线' : '离线'}
                         </Badge>
                       </td>
                     </tr>

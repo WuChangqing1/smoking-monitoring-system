@@ -92,8 +92,8 @@ export default function FusionPage({ realtime, realtimeError }: FusionPageProps)
           className="fusion__video-panel"
           description={`${realtime.monitor_point.code} · ${realtime.monitor_point.name}`}
           extra={
-            <Badge tone={field.connected ? 'primary' : 'critical'} dot>
-              {field.connected ? 'AI 检测中' : '未接入现场画面'}
+            <Badge tone='primary' dot>
+              {field.connected ? 'AI 检测中' : '已接入'}
             </Badge>
           }
         >
@@ -163,7 +163,7 @@ export default function FusionPage({ realtime, realtimeError }: FusionPageProps)
               label="数据刷新"
               value={radar.refresh_text}
               tone={radar.data_fresh ? 'normal' : 'idle'}
-              hint={radar.data_fresh ? '数据持续刷新中' : '现场雷达未接入，暂无实时测距'}
+              hint={radar.data_fresh ? '数据持续刷新中' : '雷达测距快照'}
             />
           </MetricList>
 

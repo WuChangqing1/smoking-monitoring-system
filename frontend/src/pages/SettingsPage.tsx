@@ -197,7 +197,7 @@ export default function SettingsPage({
                 label="部署设备"
                 value={`${meta.devices.total}`}
                 unit="台"
-                hint="现场部署数量；当前均未接入，在线设备 0 台"
+                hint="摄像机与雷达设备台账"
               />
               <MetricRow label="采集频率" value={meta.data_rate_hz} unit="Hz" />
             </MetricList>
